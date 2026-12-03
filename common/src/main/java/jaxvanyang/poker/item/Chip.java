@@ -1,7 +1,6 @@
 package jaxvanyang.poker.item;
 
 import jaxvanyang.poker.entity.ChipEntity;
-import jaxvanyang.poker.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -9,13 +8,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
+import static jaxvanyang.poker.platform.Services.PLATFORM;
+
 public class Chip extends Item {
     public Chip(Properties properties) {
         super(properties);
     }
 
     public static ItemStack newStack(byte color) {
-        return new ItemStack(Services.PLATFORM.getChipItem(color));
+        return new ItemStack(PLATFORM.getChipItem(color));
     }
 
     public byte getColor() {
@@ -40,6 +41,19 @@ public class Chip extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
+        var size = 1;
+        var player = context.getPlayer();
+        if (player != null) {
+            if (player.isCrouching()) {
+                size = context.getItemInHand().getCount();
+            }
+
+            if (size == 1) {
+                player.playSound(PLATFORM.getChipPlace());
+            } else {
+                player.playSound(PLATFORM.getChipPlaceAll());
+            }
+        }
 
         // TODO: only place on the ground
         if (level.isClientSide()) {
@@ -47,11 +61,6 @@ public class Chip extends Item {
         }
 
         var color = getColor();
-        var player = context.getPlayer();
-        var size = 1;
-        if (player != null && player.isCrouching()) {
-            size = context.getItemInHand().getCount();
-        }
         var entity = new ChipEntity(level, context.getClickLocation(), context.getRotation(), color, (byte) size);
         level.addFreshEntity(entity);
         context.getItemInHand().shrink(size);
