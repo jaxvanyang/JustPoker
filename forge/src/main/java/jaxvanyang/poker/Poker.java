@@ -17,6 +17,8 @@ import jaxvanyang.poker.renderer.SeatRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
@@ -37,7 +39,7 @@ import java.util.function.Supplier;
 
 import static jaxvanyang.poker.Constants.MOD_ID;
 
-@Mod(Constants.MOD_ID)
+@Mod(MOD_ID)
 public class Poker {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
@@ -51,6 +53,10 @@ public class Poker {
     );
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(
             Registries.ENTITY_TYPE,
+            MOD_ID
+    );
+    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(
+            Registries.SOUND_EVENT,
             MOD_ID
     );
 
@@ -172,6 +178,12 @@ public class Poker {
                     .build()
     );
 
+    public static final RegistryObject<SoundEvent> CARD_PICK = registerSound("card_pick");
+    public static final RegistryObject<SoundEvent> CARD_PLACE = registerSound("card_place");
+    public static final RegistryObject<SoundEvent> CHIP_PLACE = registerSound("chip_place");
+    public static final RegistryObject<SoundEvent> CHIP_PLACE_ALL = registerSound("chip_place_all");
+    public static final RegistryObject<SoundEvent> POKER_SHUFFLE = registerSound("poker_shuffle");
+
     public Poker(FMLJavaModLoadingContext context) {
         IEventBus bus = context.getModEventBus();
         CommonClass.init();
@@ -181,6 +193,7 @@ public class Poker {
         CREATIVE_MODE_TABS.register(bus);
         ENTITY_TYPES.register(bus);
         ENTITY_DATA_SERIALIZERS.register("byte_array", () -> CardDeckEntity.BYTE_ARRAY);
+        SOUND_EVENTS.register(bus);
         ENTITY_DATA_SERIALIZERS.register(bus);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -193,5 +206,15 @@ public class Poker {
         event.registerEntityRenderer(CARD_DECK_TYPE.get(), CardDeckRenderer::new);
         event.registerEntityRenderer(CARD_TYPE.get(), CardRenderer::new);
         event.registerEntityRenderer(CHIP_TYPE.get(), ChipRenderer::new);
+    }
+
+    private static RegistryObject<SoundEvent> registerSound(String name) {
+        return SOUND_EVENTS.register(
+                name,
+                () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(
+                        MOD_ID,
+                        name
+                ))
+        );
     }
 }

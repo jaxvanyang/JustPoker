@@ -2,7 +2,6 @@ package jaxvanyang.poker.entity;
 
 import jaxvanyang.poker.item.Card;
 import jaxvanyang.poker.item.CardDeck;
-import jaxvanyang.poker.platform.Services;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import static jaxvanyang.poker.platform.Services.PLATFORM;
+
 public class CardEntity extends EntityBase {
     public static final EntityDataAccessor<Byte> CARD = SynchedEntityData.defineId(
             CardEntity.class,
@@ -28,7 +29,7 @@ public class CardEntity extends EntityBase {
     }
 
     public CardEntity(Level level, Vec3 pos, float rotation, byte color, byte card) {
-        super(Services.PLATFORM.getCardEntityType(), level);
+        super(PLATFORM.getCardEntityType(), level);
         setPos(pos);
         setRotation(rotation);
         setColor(color);
@@ -58,6 +59,7 @@ public class CardEntity extends EntityBase {
                 pick(player, hand);
             }
 
+            player.playSound(PLATFORM.getCardPick());
             return InteractionResult.SUCCESS;
         }
 
@@ -84,6 +86,7 @@ public class CardEntity extends EntityBase {
                 remove(RemovalReason.DISCARDED);
             }
 
+            player.playSound(PLATFORM.getCardPick());
             return InteractionResult.SUCCESS;
         }
 
