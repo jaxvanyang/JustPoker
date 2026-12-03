@@ -76,7 +76,6 @@ public class ChipEntity extends EntityBase {
                 if (level().isClientSide()) {
                     player.displayClientMessage(Component.translatable("message.just_poker.chip_stack_is_full"), true);
                 }
-                player.playSound(PLATFORM.getChipPlace());
                 return InteractionResult.CONSUME;
             }
 
