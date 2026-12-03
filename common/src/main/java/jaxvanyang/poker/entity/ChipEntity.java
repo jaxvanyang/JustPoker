@@ -1,7 +1,6 @@
 package jaxvanyang.poker.entity;
 
 import jaxvanyang.poker.item.Chip;
-import jaxvanyang.poker.platform.Services;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -22,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
+import static jaxvanyang.poker.platform.Services.PLATFORM;
+
 public class ChipEntity extends EntityBase {
     public static final byte MAX_SIZE = 64;
 
@@ -35,7 +36,7 @@ public class ChipEntity extends EntityBase {
     }
 
     public ChipEntity(Level level, Vec3 pos, float rotation, byte color, byte size) {
-        super(Services.PLATFORM.getChipEntityType(), level);
+        super(PLATFORM.getChipEntityType(), level);
         setPos(pos);
         setRotation(rotation);
         setColor(color);
@@ -93,6 +94,12 @@ public class ChipEntity extends EntityBase {
                 heldStack.shrink(placeCount);
             }
 
+            if (placeCount == 1) {
+                player.playSound(PLATFORM.getChipPlace());
+            } else {
+                player.playSound(PLATFORM.getChipPlaceAll());
+            }
+
             return InteractionResult.SUCCESS;
         }
 
@@ -102,6 +109,7 @@ public class ChipEntity extends EntityBase {
             setSize((byte) (getSize() - 1));
         }
 
+        player.playSound(PLATFORM.getChipPlace());
         return InteractionResult.SUCCESS;
     }
 
