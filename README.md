@@ -20,6 +20,7 @@ Also thanks to:
 - [Playing Cards by Calemi - CurseForge][playingcards]
 - [Primers | NeoForged docs](https://docs.neoforged.net/primer/docs)
 - [mc-publish](https://github.com/Kira-NT/mc-publish)
+- [OxidVideos](https://pixabay.com/users/oxidvideos-37598254) for poker & chip sounds.
 
 ## Reminders
 

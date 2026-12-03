@@ -14,10 +14,12 @@ import jaxvanyang.poker.renderer.CardDeckRenderer;
 import jaxvanyang.poker.renderer.CardRenderer;
 import jaxvanyang.poker.renderer.ChipRenderer;
 import jaxvanyang.poker.renderer.SeatRenderer;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
@@ -53,18 +55,24 @@ public class Poker {
             BuiltInRegistries.ENTITY_TYPE,
             MOD_ID
     );
+    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(
+            BuiltInRegistries.SOUND_EVENT,
+            MOD_ID
+    );
 
     public static final DeferredBlock<Block> CASINO_TABLE = BLOCKS.registerBlock(
             "casino_table",
             CasinoTable::new,
-            () -> Block.Properties.ofFullCopy(Blocks.OAK_PLANKS)
+            () -> Block.Properties.ofFullCopy(
+                    Blocks.OAK_PLANKS)
     );
     public static final DeferredItem<BlockItem> CASINO_TABLE_ITEM = ITEMS.registerSimpleBlockItem(CASINO_TABLE);
 
     public static final DeferredBlock<Block> CASINO_CHAIR = BLOCKS.registerBlock(
             "casino_chair",
             CasinoChair::new,
-            () -> Block.Properties.ofFullCopy(Blocks.OAK_PLANKS)
+            () -> Block.Properties.ofFullCopy(
+                    Blocks.OAK_PLANKS)
     );
     public static final DeferredItem<BlockItem> CASINO_CHAIR_ITEM = ITEMS.registerSimpleBlockItem(CASINO_CHAIR);
 
@@ -126,6 +134,11 @@ public class Poker {
                     })
                     .build()
     );
+    public static final Holder<SoundEvent> CARD_PICK = registerSound("card_pick");
+    public static final Holder<SoundEvent> CARD_PLACE = registerSound("card_place");
+    public static final Holder<SoundEvent> CHIP_PLACE = registerSound("chip_place");
+    public static final Holder<SoundEvent> CHIP_PLACE_ALL = registerSound("chip_place_all");
+    public static final Holder<SoundEvent> POKER_SHUFFLE = registerSound("poker_shuffle");
 
     public Poker(IEventBus bus) {
         Common.init();
@@ -134,6 +147,7 @@ public class Poker {
         ITEMS.register(bus);
         CREATIVE_MODE_TABS.register(bus);
         ENTITY_TYPES.register(bus);
+        SOUND_EVENTS.register(bus);
 
         ENTITY_DATA_SERIALIZERS.register("byte_array", () -> CardDeckEntity.BYTE_ARRAY);
         ENTITY_DATA_SERIALIZERS.register(bus);
@@ -148,5 +162,9 @@ public class Poker {
         event.registerEntityRenderer(CARD_DECK_TYPE.get(), CardDeckRenderer::new);
         event.registerEntityRenderer(CARD_TYPE.get(), CardRenderer::new);
         event.registerEntityRenderer(CHIP_TYPE.get(), ChipRenderer::new);
+    }
+
+    private static Holder<SoundEvent> registerSound(String name) {
+        return SOUND_EVENTS.register(name, SoundEvent::createVariableRangeEvent);
     }
 }
