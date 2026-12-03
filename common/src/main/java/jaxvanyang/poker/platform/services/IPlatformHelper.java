@@ -4,6 +4,7 @@ import jaxvanyang.poker.entity.CardDeckEntity;
 import jaxvanyang.poker.entity.CardEntity;
 import jaxvanyang.poker.entity.ChipEntity;
 import jaxvanyang.poker.entity.SeatEntity;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
@@ -69,5 +70,25 @@ public interface IPlatformHelper {
 
     default EntityType<ChipEntity> getChipEntityType() {
         throw new UnsupportedOperationException("getChipEntityType is not implemented for this platform");
+    }
+
+    default SoundEvent getCardPick() {
+        throw new UnsupportedOperationException("getCardPick is not implemented for this platform");
+    }
+
+    default SoundEvent getCardPlace() {
+        throw new UnsupportedOperationException("getCardPlace is not implemented for this platform");
+    }
+
+    default SoundEvent getChipPlace() {
+        throw new UnsupportedOperationException("getChipPlace is not implemented for this platform");
+    }
+
+    default SoundEvent getChipPlaceAll() {
+        throw new UnsupportedOperationException("getChipPlaceAll is not implemented for this platform");
+    }
+
+    default SoundEvent getPokerShuffle() {
+        throw new UnsupportedOperationException("getPokerShuffle is not implemented for this platform");
     }
 }
