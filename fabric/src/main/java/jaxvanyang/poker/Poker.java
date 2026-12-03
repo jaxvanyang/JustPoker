@@ -17,6 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
@@ -52,6 +53,12 @@ public class Poker implements ModInitializer {
     public static EntityType<ChipEntity> CHIP_TYPE;
 
     public static CreativeModeTab POKER_TAB;
+
+    public static final SoundEvent CARD_PICK = registerSound("card_pick");
+    public static final SoundEvent CARD_PLACE = registerSound("card_place");
+    public static final SoundEvent CHIP_PLACE = registerSound("chip_place");
+    public static final SoundEvent CHIP_PLACE_ALL = registerSound("chip_place_all");
+    public static final SoundEvent POKER_SHUFFLE = registerSound("poker_shuffle");
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
@@ -153,5 +160,14 @@ public class Poker implements ModInitializer {
         var entityKey = keyOfEntity(name);
         var entityType = entityBuilder.build(entityKey);
         return Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey, entityType);
+    }
+
+    private static SoundEvent registerSound(String name) {
+        var indentifier = id(name);
+        return Registry.register(
+                BuiltInRegistries.SOUND_EVENT,
+                indentifier,
+                SoundEvent.createVariableRangeEvent(indentifier)
+        );
     }
 }
