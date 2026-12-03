@@ -2,7 +2,6 @@ package jaxvanyang.poker.item;
 
 import jaxvanyang.poker.entity.CardDeckEntity;
 import jaxvanyang.poker.entity.CardEntity;
-import jaxvanyang.poker.platform.Services;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,6 +16,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import java.util.List;
 
 import static jaxvanyang.poker.Common.LOG;
+import static jaxvanyang.poker.platform.Services.PLATFORM;
 
 public class Card extends Item {
     public Card(Properties properties) {
@@ -24,7 +24,7 @@ public class Card extends Item {
     }
 
     public static ItemStack newStack(byte color, byte cardId) {
-        var stack = new ItemStack(Services.PLATFORM.getCardItem());
+        var stack = new ItemStack(PLATFORM.getCardItem());
         var tags = new CompoundTag();
         tags.putByte("color", color);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tags));
@@ -126,13 +126,16 @@ public class Card extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         var level = context.getLevel();
+        var player = context.getPlayer();
+        if (player != null) {
+            player.playSound(PLATFORM.getCardPlace());
+        }
 
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
         var stack = context.getItemInHand();
-        var player = context.getPlayer();
         var entity = player != null && player.isCrouching() ? new CardDeckEntity(
                 level,
                 context.getClickLocation(),
