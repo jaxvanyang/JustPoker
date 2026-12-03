@@ -6,6 +6,7 @@ import jaxvanyang.poker.entity.CardEntity;
 import jaxvanyang.poker.entity.ChipEntity;
 import jaxvanyang.poker.entity.SeatEntity;
 import jaxvanyang.poker.platform.services.IPlatformHelper;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.neoforged.fml.ModList;
@@ -77,5 +78,30 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public EntityType<ChipEntity> getChipEntityType() {
         return Poker.CHIP_TYPE.get();
+    }
+
+    @Override
+    public SoundEvent getCardPick() {
+        return Poker.CARD_PICK.value();
+    }
+
+    @Override
+    public SoundEvent getCardPlace() {
+        return Poker.CARD_PLACE.value();
+    }
+
+    @Override
+    public SoundEvent getChipPlace() {
+        return Poker.CHIP_PLACE.value();
+    }
+
+    @Override
+    public SoundEvent getChipPlaceAll() {
+        return Poker.CHIP_PLACE_ALL.value();
+    }
+
+    @Override
+    public SoundEvent getPokerShuffle() {
+        return Poker.POKER_SHUFFLE.value();
     }
 }
