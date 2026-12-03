@@ -1,0 +1,22 @@
+{
+  "card_pick": {
+    "subtitle": "sound.just_poker.card_pick",
+    "sounds": ["just_poker:card_pick"]
+  },
+  "card_place": {
+    "subtitle": "sound.just_poker.card_place",
+    "sounds": ["just_poker:card_place"]
+  },
+  "chip_place": {
+    "subtitle": "sound.just_poker.chip_place",
+    "sounds": ["just_poker:chip_place"]
+  },
+  "chip_place_all": {
+    "subtitle": "sound.just_poker.chip_place_all",
+    "sounds": ["just_poker:chip_place_all"]
+  },
+  "poker_shuffle": {
+    "subtitle": "sound.just_poker.poker_shuffle",
+    "sounds": ["just_poker:poker_shuffle"]
+  }
+}
