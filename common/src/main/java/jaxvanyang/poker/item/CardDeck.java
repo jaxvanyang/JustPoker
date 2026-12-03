@@ -15,6 +15,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import java.util.Arrays;
 import java.util.List;
 
+import static jaxvanyang.poker.platform.Services.PLATFORM;
+
 public class CardDeck extends Item {
     public static final int DECK_SIZE = 52;
 
@@ -121,6 +123,10 @@ public class CardDeck extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         var level = context.getLevel();
+        var player = context.getPlayer();
+        if (player != null) {
+            player.playSound(PLATFORM.getCardPlace());
+        }
 
         // TODO: only place on the ground
         if (level.isClientSide()) {

@@ -41,5 +41,10 @@
   "message.just_poker.deck_not_full": "牌组未满！无法洗牌！",
   "message.just_poker.chip_stack_is_full": "筹码堆已满！无法添加更多筹码！",
   "message.just_poker.not_same_color": "扑克牌颜色与牌组颜色不匹配！",
-  "message.just_poker.already_in_deck": "这张扑克牌已在牌组中！"
+  "message.just_poker.already_in_deck": "这张扑克牌已在牌组中！",
+  "sound.just_poker.card_pick": "抓牌",
+  "sound.just_poker.card_place": "放牌",
+  "sound.just_poker.chip_place": "放置筹码",
+  "sound.just_poker.chip_place_all": "放置筹码",
+  "sound.just_poker.poker_shuffle": "洗牌"
 }
