@@ -2,7 +2,6 @@ package jaxvanyang.poker.entity;
 
 import jaxvanyang.poker.item.Card;
 import jaxvanyang.poker.item.CardDeck;
-import jaxvanyang.poker.platform.Services;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -10,7 +9,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 
+import static jaxvanyang.poker.platform.Services.PLATFORM;
+
 public class CardDeckEntity extends EntityBase {
     public static final EntityDataSerializer<byte[]> BYTE_ARRAY = EntityDataSerializer.forValueType(ByteBufCodecs.BYTE_ARRAY);
     public static final EntityDataAccessor<byte[]> DECK = SynchedEntityData.defineId(CardDeckEntity.class, BYTE_ARRAY);
@@ -31,7 +31,7 @@ public class CardDeckEntity extends EntityBase {
     }
 
     public CardDeckEntity(Level level, Vec3 pos, float rotation, byte color, byte[] deck) {
-        super(Services.PLATFORM.getCardDeckEntityType(), level);
+        super(PLATFORM.getCardDeckEntityType(), level);
         setPos(pos);
         setColor(color);
         setRotation(rotation);
@@ -80,12 +80,12 @@ public class CardDeckEntity extends EntityBase {
         // shuffle the deck only when it's full
         if (player.isCrouching()) {
             if (getDeck().length == CardDeck.DECK_SIZE) {
-                if (!level().isClientSide()) {
-                    setDeck(CardDeck.newRandomDeck());
-                } else {
-                    // TODO: use a custom shuffle sound
-                    player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(PLATFORM.getPokerShuffle());
+
+                if (level().isClientSide()) {
                     player.displayClientMessage(Component.translatable("message.just_poker.deck_shulled"), true);
+                } else {
+                    setDeck(CardDeck.newRandomDeck());
                 }
 
                 return InteractionResult.SUCCESS;
@@ -115,6 +115,7 @@ public class CardDeckEntity extends EntityBase {
                 placeBack(player, hand, cardId);
             }
 
+            player.playSound(PLATFORM.getCardPlace());
             return InteractionResult.SUCCESS;
         }
 
@@ -124,6 +125,7 @@ public class CardDeckEntity extends EntityBase {
                 deal(player, hand);
             }
 
+            player.playSound(PLATFORM.getCardPick());
             return InteractionResult.SUCCESS;
         }
 
