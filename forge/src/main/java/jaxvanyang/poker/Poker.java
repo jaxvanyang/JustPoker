@@ -17,7 +17,8 @@ import jaxvanyang.poker.renderer.SeatRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
@@ -53,6 +54,10 @@ public class Poker {
     );
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(
             Registries.ENTITY_TYPE,
+            MOD_ID
+    );
+    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(
+            Registries.SOUND_EVENT,
             MOD_ID
     );
 
@@ -123,6 +128,12 @@ public class Poker {
                     .build()
     );
 
+    public static final RegistryObject<SoundEvent> CARD_PICK = registerSound("card_pick");
+    public static final RegistryObject<SoundEvent> CARD_PLACE = registerSound("card_place");
+    public static final RegistryObject<SoundEvent> CHIP_PLACE = registerSound("chip_place");
+    public static final RegistryObject<SoundEvent> CHIP_PLACE_ALL = registerSound("chip_place_all");
+    public static final RegistryObject<SoundEvent> POKER_SHUFFLE = registerSound("poker_shuffle");
+
     public Poker(FMLJavaModLoadingContext context) {
         var modBusGroup = context.getModBusGroup();
         Common.init();
@@ -132,6 +143,7 @@ public class Poker {
         CREATIVE_MODE_TABS.register(modBusGroup);
         ENTITY_TYPES.register(modBusGroup);
         ENTITY_DATA_SERIALIZERS.register("byte_array", () -> CardDeckEntity.BYTE_ARRAY);
+        SOUND_EVENTS.register(modBusGroup);
         ENTITY_DATA_SERIALIZERS.register(modBusGroup);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -151,17 +163,27 @@ public class Poker {
             Function<BlockBehaviour.Properties, Block> blockFactory,
             BlockBehaviour.Properties settings
     ) {
-        ResourceKey<Block> blockKey = keyOfBlock(name);
+        var blockKey = keyOfBlock(name);
         var block = BLOCKS.register(name, () -> blockFactory.apply(settings.setId(blockKey)));
         // create associated item for the block
-        ResourceKey<Item> itemKey = keyOfItem(name);
+        var itemKey = keyOfItem(name);
         ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties().setId(itemKey)));
 
         return block;
     }
 
     public static RegistryObject<Item> registerItem(String name, Function<Item.Properties, Item> itemFactory) {
-        ResourceKey<Item> itemKey = keyOfItem(name);
+        var itemKey = keyOfItem(name);
         return ITEMS.register(name, () -> itemFactory.apply(new Item.Properties().setId(itemKey)));
+    }
+
+    private static RegistryObject<SoundEvent> registerSound(String name) {
+        return SOUND_EVENTS.register(
+                name,
+                () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(
+                        MOD_ID,
+                        name
+                ))
+        );
     }
 }

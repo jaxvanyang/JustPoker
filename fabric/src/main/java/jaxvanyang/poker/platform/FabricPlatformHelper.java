@@ -7,6 +7,7 @@ import jaxvanyang.poker.entity.ChipEntity;
 import jaxvanyang.poker.entity.SeatEntity;
 import jaxvanyang.poker.platform.services.IPlatformHelper;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
@@ -77,5 +78,30 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public EntityType<ChipEntity> getChipEntityType() {
         return Poker.CHIP_TYPE;
+    }
+
+    @Override
+    public SoundEvent getCardPick() {
+        return Poker.CARD_PICK;
+    }
+
+    @Override
+    public SoundEvent getCardPlace() {
+        return Poker.CARD_PLACE;
+    }
+
+    @Override
+    public SoundEvent getChipPlace() {
+        return Poker.CHIP_PLACE;
+    }
+
+    @Override
+    public SoundEvent getChipPlaceAll() {
+        return Poker.CHIP_PLACE_ALL;
+    }
+
+    @Override
+    public SoundEvent getPokerShuffle() {
+        return Poker.POKER_SHUFFLE;
     }
 }
