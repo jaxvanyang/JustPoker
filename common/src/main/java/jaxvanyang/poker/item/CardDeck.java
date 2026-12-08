@@ -5,12 +5,15 @@ import jaxvanyang.poker.platform.Services;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 
 import java.util.Arrays;
 import java.util.List;
@@ -115,6 +118,31 @@ public class CardDeck extends Item {
         assert color != -1;
 
         return color;
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        var stack = player.getItemInHand(hand);
+        var deck = getDeck(stack);
+        if (deck.length == 0) {
+            return InteractionResult.PASS;
+        }
+
+        if (!level.isClientSide()) {
+            var card = Card.newStack(getColor(), deck[0]);
+            if (!player.getInventory().add(card)) {
+                return InteractionResult.FAIL;
+            }
+
+            if (deck.length == 1) {
+                stack.shrink(1);
+            } else {
+                setDeck(stack, Arrays.copyOfRange(deck, 1, deck.length));
+            }
+        }
+
+        player.playSound(PLATFORM.getCardPick());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
