@@ -5,26 +5,36 @@ import jaxvanyang.poker.platform.Services;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.inventory.tooltip.BundleTooltip;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static jaxvanyang.poker.platform.Services.PLATFORM;
 
-public class CardDeck extends Item {
+public class CardDeck extends BundleItem {
     public static final int DECK_SIZE = 52;
 
     public CardDeck(Properties properties) {
-        super(properties.stacksTo(1));
+        super(properties.stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
     }
 
     public static ItemStack newStack(byte color, byte[] deck) {
@@ -50,6 +60,7 @@ public class CardDeck extends Item {
         var tags = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         tags.putByteArray("deck", deck);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tags));
+        stack.set(DataComponents.BUNDLE_CONTENTS, bundleContents(stack, deck));
         stack.setDamageValue(DECK_SIZE - deck.length);
 
         if (deck.length == DECK_SIZE) {
@@ -118,6 +129,140 @@ public class CardDeck extends Item {
         assert color != -1;
 
         return color;
+    }
+
+    private static BundleContents bundleContents(ItemStack stack, byte[] deck) {
+        var cards = new ArrayList<ItemStackTemplate>(deck.length);
+        var color = ((CardDeck) stack.getItem()).getColor();
+        for (byte card : deck) {
+            cards.add(ItemStackTemplate.fromNonEmptyStack(Card.newStack(color, card)));
+        }
+        return new BundleContents(cards);
+    }
+
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        var display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        if (!display.shows(DataComponents.BUNDLE_CONTENTS)) {
+            return Optional.empty();
+        }
+
+        var contents = stack.get(DataComponents.BUNDLE_CONTENTS);
+        var deck = getDeck(stack);
+        if (contents == null || (contents.isEmpty() && deck.length != 0)) {
+            contents = bundleContents(stack, deck);
+        }
+        return Optional.of(new BundleTooltip(contents));
+    }
+
+    private boolean canInsertCard(ItemStack deckStack, ItemStack cardStack) {
+        if (!(cardStack.getItem() instanceof Card)) {
+            return false;
+        }
+
+        var deck = getDeck(deckStack);
+        var color = Card.getColor(cardStack);
+        var card = Card.getCardId(cardStack);
+        return color == getColor()
+                && deck.length < DECK_SIZE
+                && !CardDeckEntity.is_card_in_deck(card, deck);
+    }
+
+    private void insertCard(ItemStack deckStack, ItemStack cardStack) {
+        var deck = getDeck(deckStack);
+        var newDeck = new byte[deck.length + 1];
+        newDeck[0] = Card.getCardId(cardStack);
+        System.arraycopy(deck, 0, newDeck, 1, deck.length);
+        setDeck(deckStack, newDeck);
+    }
+
+    private void removeCard(ItemStack deckStack, int index) {
+        var deck = getDeck(deckStack);
+        var newDeck = new byte[deck.length - 1];
+        System.arraycopy(deck, 0, newDeck, 0, index);
+        System.arraycopy(deck, index + 1, newDeck, index, deck.length - index - 1);
+        setDeck(deckStack, newDeck);
+        if (newDeck.length == 0) {
+            deckStack.shrink(1);
+        }
+    }
+
+    private int selectedCardIndex(ItemStack deckStack) {
+        var index = BundleItem.getSelectedItemIndex(deckStack);
+        return index >= 0 && index < getDeck(deckStack).length ? index : 0;
+    }
+
+    @Override
+    public boolean overrideStackedOnOther(ItemStack self, Slot slot, ClickAction clickAction, Player player) {
+        var other = slot.getItem();
+        if (clickAction == ClickAction.PRIMARY && !other.isEmpty()) {
+            if (slot.allowModification(player) && canInsertCard(self, other)) {
+                var card = slot.safeTake(1, 1, player);
+                if (!card.isEmpty()) {
+                    insertCard(self, card);
+                    player.playSound(PLATFORM.getCardPlace());
+                }
+            }
+            return true;
+        }
+
+        if (clickAction == ClickAction.SECONDARY && other.isEmpty()) {
+            var deck = getDeck(self);
+            if (deck.length == 0) {
+                return true;
+            }
+            var index = selectedCardIndex(self);
+            var card = Card.newStack(getColor(), deck[index]);
+            if (slot.safeInsert(card).isEmpty()) {
+                removeCard(self, index);
+                player.playSound(PLATFORM.getCardPick());
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean overrideOtherStackedOnMe(
+            ItemStack self,
+            ItemStack other,
+            Slot slot,
+            ClickAction clickAction,
+            Player player,
+            SlotAccess carriedItem
+    ) {
+        if (clickAction == ClickAction.PRIMARY && other.isEmpty()) {
+            return super.overrideOtherStackedOnMe(self, other, slot, clickAction, player, carriedItem);
+        }
+
+        if (clickAction == ClickAction.PRIMARY && !other.isEmpty()) {
+            if (slot.allowModification(player) && canInsertCard(self, other)) {
+                insertCard(self, other);
+                other.shrink(1);
+                carriedItem.set(other);
+                player.playSound(PLATFORM.getCardPlace());
+            }
+            return true;
+        }
+
+        if (clickAction == ClickAction.SECONDARY && other.isEmpty()) {
+            if (!slot.allowModification(player)) {
+                return true;
+            }
+            var deck = getDeck(self);
+            if (deck.length == 0) {
+                return true;
+            }
+            var index = selectedCardIndex(self);
+            var card = Card.newStack(getColor(), deck[index]);
+            removeCard(self, index);
+            carriedItem.set(card);
+            player.playSound(PLATFORM.getCardPick());
+            return true;
+        }
+
+        return false;
     }
 
     @Override
