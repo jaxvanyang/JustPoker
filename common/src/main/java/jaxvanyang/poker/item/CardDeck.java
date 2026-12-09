@@ -32,6 +32,7 @@ import static jaxvanyang.poker.platform.Services.PLATFORM;
 
 public class CardDeck extends BundleItem {
     public static final int DECK_SIZE = 52;
+    private static final int CARDS_PER_PAGE = 11;
 
     public CardDeck(Properties properties) {
         super(properties.stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
@@ -58,13 +59,19 @@ public class CardDeck extends BundleItem {
 
     public static void setDeck(ItemStack stack, byte[] deck) {
         var tags = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        int pageCount = getPageCount(deck.length);
+        int page = pageCount == 0 ? 0 : Math.min(Math.max(getPage(stack), 0), pageCount - 1);
+        tags.putInt("deck_page", page);
         tags.putByteArray("deck", deck);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tags));
-        stack.set(DataComponents.BUNDLE_CONTENTS, bundleContents(stack, deck));
+        stack.set(DataComponents.BUNDLE_CONTENTS, bundleContents(stack, deck, page));
         stack.setDamageValue(DECK_SIZE - deck.length);
 
         if (deck.length == DECK_SIZE) {
-            stack.set(DataComponents.LORE, ItemLore.EMPTY);
+            stack.set(
+                    DataComponents.LORE,
+                    new ItemLore(List.of(Component.translatable("item.just_poker.card_deck.page", page + 1, pageCount)))
+            );
             return;
         }
 
@@ -90,6 +97,9 @@ public class CardDeck extends BundleItem {
             if (!line.isEmpty()) {
                 lore.add(Component.literal(Card.get_suit_unicode(suit) + " " + line));
             }
+        }
+        if (pageCount > 1) {
+            lore.add(Component.translatable("item.just_poker.card_deck.page", page + 1, pageCount));
         }
         stack.set(DataComponents.LORE, new ItemLore(lore));
     }
@@ -131,11 +141,22 @@ public class CardDeck extends BundleItem {
         return color;
     }
 
-    private static BundleContents bundleContents(ItemStack stack, byte[] deck) {
-        var cards = new ArrayList<ItemStackTemplate>(deck.length);
+    private static int getPageCount(int deckSize) {
+        return (deckSize + CARDS_PER_PAGE - 1) / CARDS_PER_PAGE;
+    }
+
+    private static int getPage(ItemStack stack) {
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null ? 0 : Math.max(data.copyTag().getInt("deck_page").orElse(0), 0);
+    }
+
+    private static BundleContents bundleContents(ItemStack stack, byte[] deck, int page) {
+        int start = page * CARDS_PER_PAGE;
+        int end = Math.min(deck.length, start + CARDS_PER_PAGE);
+        var cards = new ArrayList<ItemStackTemplate>(end - start);
         var color = ((CardDeck) stack.getItem()).getColor();
-        for (byte card : deck) {
-            cards.add(ItemStackTemplate.fromNonEmptyStack(Card.newStack(color, card)));
+        for (int i = start; i < end; i++) {
+            cards.add(ItemStackTemplate.fromNonEmptyStack(Card.newStack(color, deck[i])));
         }
         return new BundleContents(cards);
     }
@@ -150,7 +171,7 @@ public class CardDeck extends BundleItem {
         var contents = stack.get(DataComponents.BUNDLE_CONTENTS);
         var deck = getDeck(stack);
         if (contents == null || (contents.isEmpty() && deck.length != 0)) {
-            contents = bundleContents(stack, deck);
+            contents = bundleContents(stack, deck, Math.min(getPage(stack), Math.max(getPageCount(deck.length) - 1, 0)));
         }
         return Optional.of(new BundleTooltip(contents));
     }
@@ -188,13 +209,34 @@ public class CardDeck extends BundleItem {
     }
 
     private int selectedCardIndex(ItemStack deckStack) {
-        var index = BundleItem.getSelectedItemIndex(deckStack);
-        return index >= 0 && index < getDeck(deckStack).length ? index : 0;
+        var deck = getDeck(deckStack);
+        var selected = BundleItem.getSelectedItemIndex(deckStack);
+        var visibleIndex = selected >= 0 && selected < CARDS_PER_PAGE ? selected : 0;
+        var index = Math.min(getPage(deckStack), getPageCount(deck.length) - 1) * CARDS_PER_PAGE + visibleIndex;
+        return index < deck.length ? index : 0;
+    }
+
+    private void advancePage(ItemStack deckStack) {
+        var deck = getDeck(deckStack);
+        var pageCount = getPageCount(deck.length);
+        if (pageCount < 2) {
+            return;
+        }
+        var tags = deckStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        tags.putInt("deck_page", (getPage(deckStack) % pageCount + 1) % pageCount);
+        deckStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tags));
+        setDeck(deckStack, deck);
     }
 
     @Override
     public boolean overrideStackedOnOther(ItemStack self, Slot slot, ClickAction clickAction, Player player) {
         var other = slot.getItem();
+        if (clickAction == ClickAction.SECONDARY && other.isEmpty() && player.isCrouching()
+                && getPageCount(getDeck(self).length) > 1) {
+            advancePage(self);
+            return true;
+        }
+
         if (clickAction == ClickAction.PRIMARY && !other.isEmpty()) {
             if (slot.allowModification(player) && canInsertCard(self, other)) {
                 var card = slot.safeTake(1, 1, player);
@@ -234,6 +276,14 @@ public class CardDeck extends BundleItem {
     ) {
         if (clickAction == ClickAction.PRIMARY && other.isEmpty()) {
             return super.overrideOtherStackedOnMe(self, other, slot, clickAction, player, carriedItem);
+        }
+
+        if (clickAction == ClickAction.SECONDARY && other.isEmpty() && player.isCrouching()
+                && getPageCount(getDeck(self).length) > 1) {
+            if (slot.allowModification(player)) {
+                advancePage(self);
+            }
+            return true;
         }
 
         if (clickAction == ClickAction.PRIMARY && !other.isEmpty()) {
