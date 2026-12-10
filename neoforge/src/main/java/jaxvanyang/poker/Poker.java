@@ -15,8 +15,8 @@ import jaxvanyang.poker.renderer.CardRenderer;
 import jaxvanyang.poker.renderer.ChipRenderer;
 import jaxvanyang.poker.renderer.SeatRenderer;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -160,10 +160,10 @@ public class Poker {
     }
 
     private static void registerEntityRenders(ModifyClientRegistriesEvent event) {
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SEAT.get(), SeatRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CARD_DECK_TYPE.get(), CardDeckRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CARD_TYPE.get(), CardRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CHIP_TYPE.get(), ChipRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(SEAT.get()), SeatRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(CARD_DECK_TYPE.get()), CardDeckRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(CARD_TYPE.get()), CardRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(CHIP_TYPE.get()), ChipRenderer::new);
     }
 
     private static Holder<SoundEvent> registerSound(String name) {
