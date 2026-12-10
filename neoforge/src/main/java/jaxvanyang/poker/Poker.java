@@ -14,6 +14,8 @@ import jaxvanyang.poker.renderer.CardDeckRenderer;
 import jaxvanyang.poker.renderer.CardRenderer;
 import jaxvanyang.poker.renderer.ChipRenderer;
 import jaxvanyang.poker.renderer.SeatRenderer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -31,7 +33,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.registries.ModifyClientRegistriesEvent;
 import net.neoforged.neoforge.registries.*;
 
 import java.util.function.Supplier;
@@ -157,11 +159,11 @@ public class Poker {
         }
     }
 
-    private static void registerEntityRenders(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(SEAT.get(), SeatRenderer::new);
-        event.registerEntityRenderer(CARD_DECK_TYPE.get(), CardDeckRenderer::new);
-        event.registerEntityRenderer(CARD_TYPE.get(), CardRenderer::new);
-        event.registerEntityRenderer(CHIP_TYPE.get(), ChipRenderer::new);
+    private static void registerEntityRenders(ModifyClientRegistriesEvent event) {
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SEAT.get(), SeatRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CARD_DECK_TYPE.get(), CardDeckRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CARD_TYPE.get(), CardRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CHIP_TYPE.get(), ChipRenderer::new);
     }
 
     private static Holder<SoundEvent> registerSound(String name) {
