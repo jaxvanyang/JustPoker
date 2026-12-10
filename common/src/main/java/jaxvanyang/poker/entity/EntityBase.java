@@ -57,7 +57,7 @@ public class EntityBase extends Entity {
         super.tick();
 
         // Apply gravity
-        if (isNoGravity()) {
+        if (level().isClientSide() || isNoGravity()) {
             return;
         }
         var v = getDeltaMovement();
