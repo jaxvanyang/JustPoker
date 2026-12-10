@@ -30,7 +30,12 @@ public class Card extends Item {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tags));
         stack.set(
                 DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(String.valueOf(cardId)), List.of())
+                new CustomModelData(
+                        List.of(),
+                        List.of(),
+                        List.of(String.valueOf(cardId)),
+                        List.of(getColorCode(color))
+                )
         );
         var suit = Component.translatable("item.just_poker.suit." + get_suit(cardId));
         var rank = Component.translatable("item.just_poker.rank." + get_rank(cardId));
