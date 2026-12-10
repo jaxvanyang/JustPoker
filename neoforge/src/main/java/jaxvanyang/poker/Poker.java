@@ -14,6 +14,8 @@ import jaxvanyang.poker.renderer.CardDeckRenderer;
 import jaxvanyang.poker.renderer.CardRenderer;
 import jaxvanyang.poker.renderer.ChipRenderer;
 import jaxvanyang.poker.renderer.SeatRenderer;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -31,7 +33,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.registries.*;
 
 import java.util.function.Supplier;
@@ -157,11 +158,21 @@ public class Poker {
         }
     }
 
-    private static void registerEntityRenders(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(SEAT.get(), SeatRenderer::new);
-        event.registerEntityRenderer(CARD_DECK_TYPE.get(), CardDeckRenderer::new);
-        event.registerEntityRenderer(CARD_TYPE.get(), CardRenderer::new);
-        event.registerEntityRenderer(CHIP_TYPE.get(), ChipRenderer::new);
+    private static void registerEntityRenders(RegisterEvent event) {
+        if (!ClientRegistries.ENTITY_RENDERER.equals(event.getRegistryKey())) {
+            return;
+        }
+
+        EntityRendererProvider<SeatEntity> seatRenderer = SeatRenderer::new;
+        EntityRendererProvider<CardDeckEntity> cardDeckRenderer = CardDeckRenderer::new;
+        EntityRendererProvider<CardEntity> cardRenderer = CardRenderer::new;
+        EntityRendererProvider<ChipEntity> chipRenderer = ChipRenderer::new;
+        event.register(ClientRegistries.ENTITY_RENDERER, registry -> {
+            registry.register(keyOfEntity("seat").identifier(), seatRenderer);
+            registry.register(keyOfEntity("card_deck").identifier(), cardDeckRenderer);
+            registry.register(keyOfEntity("card").identifier(), cardRenderer);
+            registry.register(keyOfEntity("chip").identifier(), chipRenderer);
+        });
     }
 
     private static Holder<SoundEvent> registerSound(String name) {
