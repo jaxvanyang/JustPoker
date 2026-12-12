@@ -37,6 +37,7 @@
   "item.just_poker.card_color.2": "Pink",
   "item.just_poker.card_color.3": "Red",
   "item.just_poker.card_deck.missing": "Missing:",
+  "item.just_poker.card_deck.page": "Page %1$s/%2$s (sneak + right-click to change)",
   "message.just_poker.deck_shulled": "Deck has been shuffled!",
   "message.just_poker.deck_not_full": "Deck is not full! Cannot shuffle!",
   "message.just_poker.chip_stack_is_full": "The stack is full! Cannot add more chips!",

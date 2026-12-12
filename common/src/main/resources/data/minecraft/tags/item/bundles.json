@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "just_poker:black_card_deck",
+    "just_poker:blue_card_deck",
+    "just_poker:pink_card_deck",
+    "just_poker:red_card_deck"
+  ]
+}
